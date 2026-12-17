@@ -138,6 +138,10 @@ func (a *Arena) Reserve(size int) {
 // trades off safety: any memory allocated by the arena must not be referenced
 // after a call to Free.
 func (a *Arena) Free() {
+	if len(a.blocks) == 0 {
+		a.keep = nil
+		return
+	}
 	// Discard all but the largest block, which we clear. This means that as
 	// an arena is re-used, we will eventually wind up learning the size of the
 	// largest block we need to allocate, and use only that one, meaning that
