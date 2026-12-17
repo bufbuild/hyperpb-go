@@ -57,6 +57,9 @@ func RelocatePageBoundary(data []byte, force bool) []byte {
 		}
 	}
 
-	// Copy to a new slice with just enough capacity.
-	return append(data[:cap(data)], make([]byte, 9)...)[:len(data):cap(data)]
+	// Copy only len(data) bytes into a fresh slice with 9 bytes of trailing
+	// padding (avoiding cap(data) amplification on subslices of pooled buffers).
+	out := make([]byte, len(data)+9)
+	copy(out, data)
+	return out[:len(data)]
 }
