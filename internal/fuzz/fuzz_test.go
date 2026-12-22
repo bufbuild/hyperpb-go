@@ -43,6 +43,7 @@ func FuzzOneof(f *testing.F)      { fuzz[*testpb.Oneof](f) }
 func FuzzDescriptor(f *testing.F) { fuzz[*descriptorpb.FileDescriptorProto](f) }
 func FuzzStruct(f *testing.F)     { fuzz[*structpb.Value](f) }
 func FuzzEmpty(f *testing.F)      { fuzz[*emptypb.Empty](f) }
+func FuzzGroups(f *testing.F)     { fuzz[*testpb.Groups](f) }
 
 func fuzz[M proto.Message](f *testing.F) {
 	f.Helper()
