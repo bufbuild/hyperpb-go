@@ -46,6 +46,10 @@ func fuzz[M proto.Message](f *testing.F) {
 	test.Type.Gencode = z.ProtoReflect().Type()
 	test.Type.Fast = hyperpb.CompileMessageDescriptor(test.Type.Gencode.Descriptor())
 
+	// Seed the corpus so that a plain `go test`, without -fuzz, still exercises
+	// the harness for each target.
+	f.Add([]byte{})
+
 	f.Fuzz(func(t *testing.T, b []byte) {
 		ctx := contexts.Get()
 		defer contexts.Put(ctx)
