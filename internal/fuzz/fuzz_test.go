@@ -12,7 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package hyperpb_test
+// Package fuzz_test contains fuzz tests for the parser.
+//
+// These are kept in their own package so that the test binary links as little
+// code as possible: after each input, the Go fuzzer scans the coverage counters
+// of every package linked into it. In particular, avoid depending on the
+// examples in the root package, which pull in protovalidate and CEL.
+package fuzz_test
 
 import (
 	"testing"
@@ -56,6 +62,6 @@ func fuzz[M proto.Message](f *testing.F) {
 
 		test := *test
 		test.Specimens = [][]byte{b}
-		test.Run(t, ctx, verbose)
+		test.Run(t, ctx, testing.Verbose())
 	})
 }
