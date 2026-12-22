@@ -282,12 +282,43 @@ func parseOneofBool(p1 vm.P1, p2 vm.P2) (vm.P1, vm.P2) {
 	return p1, p2
 }
 
+// NOTE: A oneof's storage may only be read as a message pointer if the field
+// being parsed is already the active one. Otherwise, it holds whatever some
+// other member put there, such as an integer chosen by whoever sent the message.
+//
+// parseOneofMessage and parseOneofGroup repeat this logic, because the shared
+// part is too large for Go to inline.
+
 func parseOneofMessage(p1 vm.P1, p2 vm.P2) (vm.P1, vm.P2) {
-	xunsafe.ByteStore(p2.Message(), p2.Field().Offset.Bit, p2.Field().Offset.Number)
-	return parseMessage(p1, p2)
+	var n int
+	p1, p2, n = p1.LengthPrefix(p2)
+	p1, p2 = p1.SetScratch(p2, uint64(n))
+
+	var mp **dynamic.Message
+	p1, p2, mp = vm.GetMutableField[*dynamic.Message](p1, p2)
+	var m *dynamic.Message
+	if xunsafe.ByteLoad[uint32](p2.Message(), p2.Field().Offset.Bit) == p2.Field().Offset.Number {
+		m = *mp
+	} else {
+		p1, p2, m = vm.AllocMessage(p1, p2)
+		xunsafe.StoreNoWB(mp, m)
+		xunsafe.ByteStore(p2.Message(), p2.Field().Offset.Bit, p2.Field().Offset.Number)
+	}
+
+	return p1.PushMessage(p2, m)
 }
 
 func parseOneofGroup(p1 vm.P1, p2 vm.P2) (vm.P1, vm.P2) {
-	xunsafe.ByteStore(p2.Message(), p2.Field().Offset.Bit, p2.Field().Offset.Number)
-	return parseGroup(p1, p2)
+	var mp **dynamic.Message
+	p1, p2, mp = vm.GetMutableField[*dynamic.Message](p1, p2)
+	var m *dynamic.Message
+	if xunsafe.ByteLoad[uint32](p2.Message(), p2.Field().Offset.Bit) == p2.Field().Offset.Number {
+		m = *mp
+	} else {
+		p1, p2, m = vm.AllocMessage(p1, p2)
+		xunsafe.StoreNoWB(mp, m)
+		xunsafe.ByteStore(p2.Message(), p2.Field().Offset.Bit, p2.Field().Offset.Number)
+	}
+
+	return p1.PushGroup(p2, m)
 }
