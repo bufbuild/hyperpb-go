@@ -177,6 +177,7 @@ func (test *TestCase) Run(t *testing.T, ctx *hyperpb.Shared, verbose bool) {
 		// Make sure that we didn't leave the message locked by mistake.
 		impl := xunsafe.Cast[dynamic.Shared](m2.Shared())
 		require.True(t, impl.Lock.TryLock(), "internal arena lock was not released")
+		impl.Lock.Unlock() // ctx may be re-used, so do not leave it locked.
 
 		if verbose {
 			options := protojson.MarshalOptions{
@@ -200,6 +201,11 @@ func (test *TestCase) Run(t *testing.T, ctx *hyperpb.Shared, verbose bool) {
 
 	old := test.Type.Fast
 	test.Type.Fast = test.Type.Fast.Recompile(prof)
+	if ctx != nil {
+		// Recompiling produces a type with a new Library, and a Shared can only be
+		// used with one Library at a time, so it must be reset between passes.
+		ctx.Free()
+	}
 	for _, specimen := range test.Specimens {
 		t.Run("pgo", func(t *testing.T) {
 			run(t, specimen, nil)

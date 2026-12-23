@@ -360,7 +360,7 @@ missedField:
 		for {
 			p1, p2 = handleUnknown(p1, p2, tag2)
 			if p1.Len() == 0 {
-				goto pop
+				goto checkDone
 			}
 
 			p1, p2 = p1.SetScratch(p2, uint64(p1.PtrAddr))
