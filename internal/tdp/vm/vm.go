@@ -282,10 +282,6 @@ func (p1 P1) Fixed64(p2 P2) (P1, P2, uint64) {
 //
 // //go:nosplit // TODO(#30): Enable once upstream is fixed.
 func (p1 P1) LengthPrefix(p2 P2) (P1, P2, int) {
-	if p1.Len() == 0 {
-		p1.Fail(p2, ErrorTruncated)
-	}
-
 	var n uint64
 	p1, p2, n = p1.Varint(p2)
 

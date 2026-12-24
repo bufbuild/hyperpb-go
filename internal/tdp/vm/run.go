@@ -502,9 +502,11 @@ func checkLargeVarint(p1 P1, p2 P2) (P1, P2) {
 
 	// This is a very large varint. We need to check the next two words.
 	// This is a slow path, so we can afford to not be efficient.
-	switch xunsafe.Load(p1.Ptr(), -1) {
+	// Not p1.Ptr(): the tag may be the last thing in the buffer.
+	switch *p1.PtrAddr.Add(-1).AssertValid() {
 	case 0x00:
 	case 0x80:
+		p1, p2 = p1.AtLeast(p2, 1)
 		if *p1.Ptr() != 0x00 {
 			p1.Fail(p2, ErrorOverflow)
 		}

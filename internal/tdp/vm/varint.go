@@ -44,17 +44,9 @@ func parseVarint(p1 P1, p2 P2) (P1, P2, uint64) {
 	// such a way as to produce the best code and be as
 	// branch-predictor-friendly as possible.
 
-	// No bounds check for the first one; we assume parseVarint is not called
-	// when the buffer is empty.
-
-	b = *p1.PtrAddr.AssertValid()
-	p1.PtrAddr++
-	x |= uint64(b) << (i * 7)
-	if int8(b) >= 0 {
-		goto exit
-	}
-	x -= 0x80 << (i * 7)
-	i++
+	// The first byte needs a check too: a tag may be the last thing in the
+	// buffer. Reading past the end here would also make p1.PtrAddr skip
+	// p1.EndAddr, and none of the checks below would stop the parser after that.
 
 	if p1.PtrAddr == p1.EndAddr {
 		goto fail
@@ -152,6 +144,21 @@ func parseVarint(p1 P1, p2 P2) (P1, P2, uint64) {
 	x -= 0x80 << (i * 7)
 	i++
 
+	if p1.PtrAddr == p1.EndAddr {
+		goto fail
+	}
+	b = *p1.PtrAddr.AssertValid()
+	p1.PtrAddr++
+	x |= uint64(b) << (i * 7)
+	if int8(b) >= 0 {
+		goto exit
+	}
+	x -= 0x80 << (i * 7)
+	i++
+
+	if p1.PtrAddr == p1.EndAddr {
+		goto fail
+	}
 	b = *p1.PtrAddr.AssertValid()
 	p1.PtrAddr++
 	x |= uint64(b) << (i * 7)
