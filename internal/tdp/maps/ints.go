@@ -68,7 +68,7 @@ func (m *IntToScalar[K, V]) ProtoReflect() protoreflect.Map {
 	return xunsafe.Cast[reflectIntToScalar[K, V]](m)
 }
 
-func (*IntToScalar[_, _]) isMap() {} //nolint:unused
+func (*IntToScalar[_, _]) isMap() {}
 
 // IntToString is a map<K, string> where K is an integer type.
 type IntToString[K Int] struct {
@@ -116,7 +116,7 @@ func (m *IntToString[K]) ProtoReflect() protoreflect.Map {
 	return xunsafe.Cast[reflectIntToString[K]](m)
 }
 
-func (*IntToString[_]) isMap() {} //nolint:unused
+func (*IntToString[_]) isMap() {}
 
 // IntToBytes is a map<K, string> where K is an integer type.
 type IntToBytes[K Int] struct {
@@ -164,7 +164,7 @@ func (m *IntToBytes[K]) ProtoReflect() protoreflect.Map {
 	return xunsafe.Cast[reflectIntToBytes[K]](m)
 }
 
-func (*IntToBytes[_]) isMap() {} //nolint:unused
+func (*IntToBytes[_]) isMap() {}
 
 // IntToMessage is a map<K, M> where K is an integer type and M is a message type.
 //
@@ -208,4 +208,4 @@ func (m *IntToMessage[K, _]) ProtoReflect() protoreflect.Map {
 	return xunsafe.Cast[reflectIntToMessage[K]](m)
 }
 
-func (*IntToMessage[_, _]) isMap() {} //nolint:unused
+func (*IntToMessage[_, _]) isMap() {}
