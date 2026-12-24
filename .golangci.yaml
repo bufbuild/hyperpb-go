@@ -23,6 +23,7 @@ linters:
     - errname                   # Our errors are named errXXX or ErrXXX.
     - exhaustive                # Seemingly made of false positives.
     - exhaustruct               # Listing every field is not idiomatic.
+    - exhaustruct_v5            # Ditto. ^
     - forcetypeassert           # Covered by errcheck.
     - goprintffuncname          # Our printf-like helpers take a leading op argument.
 

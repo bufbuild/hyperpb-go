@@ -67,7 +67,7 @@ func (m *BoolToScalar[V]) ProtoReflect() protoreflect.Map {
 	return xunsafe.Cast[reflectBoolToScalar[V]](m)
 }
 
-func (*BoolToScalar[_]) isMap() {} //nolint:unused
+func (*BoolToScalar[_]) isMap() {}
 
 // BoolToString is a map<bool, string>.
 type BoolToString struct {
@@ -211,7 +211,7 @@ func (m *BoolToMessage[_]) ProtoReflect() protoreflect.Map {
 	return xunsafe.Cast[reflectBoolToMessage](m)
 }
 
-func (*BoolToMessage[_]) isMap() {} //nolint:unused
+func (*BoolToMessage[_]) isMap() {}
 
 func b8(b bool) byte {
 	if b {

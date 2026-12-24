@@ -73,7 +73,7 @@ func (m *StringToScalar[V]) extract(r zc.Range) []byte {
 	return r.Bytes(m.table.Scratch)
 }
 
-func (*StringToScalar[_]) isMap() {} //nolint:unused
+func (*StringToScalar[_]) isMap() {}
 
 // StringToString is a map<string, string>.
 type StringToString struct {
@@ -228,7 +228,7 @@ func (m *StringToMessage[_]) ProtoReflect() protoreflect.Map {
 	return xunsafe.Cast[reflectStringToMessage](m)
 }
 
-func (*StringToMessage[_]) isMap() {} //nolint:unused
+func (*StringToMessage[_]) isMap() {}
 
 func (m *StringToMessage[M]) extract(r zc.Range) []byte {
 	return r.Bytes(m.table.Scratch)
