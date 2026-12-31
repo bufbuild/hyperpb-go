@@ -18,6 +18,7 @@ package xprotoreflect
 
 import (
 	"fmt"
+	"reflect"
 	"unsafe"
 
 	"google.golang.org/protobuf/reflect/protoreflect"
@@ -56,7 +57,9 @@ func ValueOfScalar(v any) protoreflect.Value {
 	case protoreflect.EnumNumber:
 		return protoreflect.ValueOfEnum(v)
 	default:
-		panic(fmt.Sprintf("invalid type: %T", v))
+		// Only pass the type to Sprintf. Passing v itself makes v escape to
+		// the heap, so every caller would allocate to box its argument.
+		panic(fmt.Sprintf("invalid type: %v", reflect.TypeOf(v)))
 	}
 }
 
